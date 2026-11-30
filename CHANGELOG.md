@@ -5,7 +5,12 @@ All notable changes to `qalainau/filament-warp-shift` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.3] - 2026-11-30
+
+### Fixed
+
+- **`whenIdle()` now waits for the staff search**: right after you typed in “Find staff or a code”, `whenIdle()` resolved before the rows were filtered (the search waits 150 ms), so a browser test could read every row. `whenIdle()` now waits for the debounce of a field you just typed into (plus 100 ms; 150 ms after other keys and clicks).
+- `whenIdle()` also waits for a text field bound with `wire:model.live` and no debounce of its own (such as a Filament filter with `deferFilters(false)`): Livewire waits 150 ms before sending what you typed, and `whenIdle()` could resolve before that.
 
 ## [1.8.2] - 2026-11-28
 
