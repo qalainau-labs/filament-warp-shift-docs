@@ -5,6 +5,18 @@ All notable changes to `qalainau/filament-warp-shift` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.9.0] - 2026-12-01
+
+### Added
+
+- CSP nonce support: when the app gives responses a nonce with `Vite::useCspNonce()` (a Content Security Policy without `'unsafe-inline'`), the plugin adds it to the small inline script it adds to panel pages (early Alpine components). Without a nonce the HTML is unchanged.
+
+### Fixed
+
+- With Warp SaaS installed, a staff member's shift subscription (`.ics`) now reads each roster inside that roster's company. Before, the roster's `places()` closure was called without a company: in strict mode the feed failed with an error, otherwise the place names were missing. Rosters without a tenant, and apps without Warp SaaS, work as before. Shifts from a company that has been deleted are left out of the feed.
+
 ## [1.8.3] - 2026-11-30
 
 ### Fixed
