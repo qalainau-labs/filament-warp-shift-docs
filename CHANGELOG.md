@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-03
+
+### Added
+
+- When Warp Audit is installed, publishing the roster is recorded as one named operation (`warp-shift.publish`) instead of many separate changes.
+- When Warp Audit is installed, saving roster changes is recorded as one named operation (`warp-shift.save`) instead of many separate changes.
+
 ## [1.9.0] - 2026-12-01
 
 ### Added
