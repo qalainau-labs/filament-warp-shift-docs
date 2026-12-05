@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-05
+
+### Fixed
+
+- With both `->confirmPublishWithErrors()` (or `->blockPublishWithErrors()`) and `->lateChangeNotice()`, the list of late changes in the Publish dialog showed raw HTML code instead of the list. Each line is shown and can be clicked again.
+- German, French, Spanish, Italian and Brazilian Portuguese: the line for a short shift in the Publish dialog no longer says “1 Personen” (and the same in the other four languages) when one person is scheduled.
+
 ## [1.11.0] - 2026-12-05
 
 ### Added
