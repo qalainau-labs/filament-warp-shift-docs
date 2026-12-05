@@ -2029,24 +2029,6 @@ expect(shift).toMatchObject({ code: 'E', start: '07:00', end: '15:45', level: nu
 
 On phones, swipe to scroll and tap to select. The names column is narrower and the totals are hidden.
 
-**Show these keys to your users (opt-in).** Call `->warpShortcutHelp()` on the panel (in your `PanelProvider`).
-Then `?` opens a list of the keys that work on the current page, in the user's language, grouped by the Warp
-components on that page. It does nothing while someone is typing in a field, and Esc closes it.
-With several Warp plugins installed there is still one list. Without the call, pages are unchanged.
-
-```php
-return $panel
-    // ...
-    ->warpShortcutHelp(); // or ->warpShortcutHelp(fn (): bool => auth()->user()->prefers_shortcuts)
-```
-
-Add your own keys to the list with two attributes on any element of the page (`Mod` is ⌘ on a Mac and Ctrl elsewhere,
-`/` separates alternatives):
-
-```blade
-<x-filament::button wire:click="save" data-warp-shortcut="Mod+S" data-warp-shortcut-label="{{ __('Save') }}">
-```
-
 ## Limitations
 
 - **Up to two shifts per person per day (`twoShiftsPerDay()`).** One cell per person and day; [two shifts](#two-shifts-in-a-day) must both be work codes. Without the option, one code per day. Three or more shifts are not supported.

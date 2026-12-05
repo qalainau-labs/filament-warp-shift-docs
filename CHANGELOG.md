@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-05
+
+### Removed
+
+- The `?` keyboard shortcuts list (`->warpShortcutHelp()`, added in 1.11.0) is removed. If you added `->warpShortcutHelp()` to a panel, delete that line. `data-warp-shortcut` attributes on your own elements do nothing and can stay or go.
+
 ## [1.11.1] - 2026-12-05
 
 ### Fixed
