@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-05
+
+### Added
+
+- Check before publishing (opt-in): `->confirmPublishWithErrors()` lists the rule errors and short shifts still on the roster when you press Publish and asks “Publish anyway” or “Go back”; `->blockPublishWithErrors()` refuses to publish until they are fixed (checked again on publish). Click a line to go to that day and person. Both take a closure per ward or shop and `shortages: false`; `Rule::warnOnPublish()` keeps a rule red on the roster but lets it through. Without them, publishing is unchanged.
+- Notifications through any Laravel channel (opt-in): `FilamentWarpShiftPlugin::make()->notificationChannels(['database', 'mail', 'vonage'])`, or a closure that chooses per person and per kind (`$notification->kind`: `published`, `changed`, `swap`, `swap_waiting`, `request_declined`, `open_shift`, `open_shift_claimed`, `reminder`). Built-in SMS (Vonage) and Slack messages from `$notification->text()`, `notificationMessage('line', fn ...)` for other channels; people without an address for a channel are skipped. Without the option, notifications go to the database and mail as before.
+- Skills that expire: `skills()` can return `['leader' => '2027-03-31']` (the last valid day, a date object or null) next to plain names. From the next day the person no longer counts for that skill in `RequiredSkill`, `Together`, `NotTogether`, auto-fill, open shifts and "Why this person?", on the server and in the browser. `->skillExpiry(warnDays: 30)` adds a header button that lists the skills ending soon or just ended. Rosters that return plain names are unchanged.
+- Published versions (opt-in): `->publishHistory()` adds **More → Published versions**: every published version with its time, publisher and number of people changed, **Compare with previous** (cell by cell: code, place, times, note) and **Restore to draft** (the draft becomes exactly that version; staff see it only after you publish again). No migration: it reads the versions publishing already keeps.
+- Late changes (opt-in): `->lateChangeNotice(days: 14, reasons: [...])`. Publishing a change to a day less than `days` ahead lists those changes in the Publish dialog and requires a reason; each one is stored with its version, reason and publisher (new table `warp_shift_late_changes`, run `php artisan migrate`), listed in **More → Late changes** and returned by `RosterEvaluation::lateChanges()`. The people affected get a `late_change` notification with the reason instead of the usual one. Without the option, publishing is unchanged.
+- Live updates (opt-in): `FilamentWarpShiftPlugin::make()->broadcastChanges()`. When the app has Laravel broadcasting (Reverb, Pusher…) and Echo on the panel, a saved change appears on the screens of others who have the same roster open within a second instead of up to 20 seconds. Only the roster id and revision are broadcast, on a private channel the plugin authorizes (roster access and tenant); the page fetches the cells through Livewire. The 20-second check stays as the fallback; a broadcasting error never fails a save. No new dependency.
+- `RosterPlan::replace()` and `merge()` also accept cells of people borrowed from another roster for the period.
+- Keyboard shortcuts list (opt-in): with `$panel->warpShortcutHelp()`, pressing `?` on any page of the panel (not while typing in a field) opens one list of the keys that work there, grouped by the Warp components on the page, in the user's language. Mark your own keys with `data-warp-shortcut="Mod+S" data-warp-shortcut-label="Save"`. With several Warp plugins installed there is still one list. Without the call, pages are unchanged.
+- Grouped writes expose a hidden `warp_change` Laravel Context with a source and shared operation UUID for other audit packages (owen-it, spatie), without adding a dependency or changing default output.
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
+
+### Fixed
+
+- Importing a roster from a CSV file whose first line is a title (a line without commas, such as “December roster”) read the whole file as one column. The separator (tab, comma or semicolon) is now chosen from the first 20 non-empty lines; files whose first line has a separator are read as before.
+
 ## [1.10.0] - 2026-12-03
 
 ### Added

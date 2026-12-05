@@ -44,7 +44,7 @@ class WardRoster extends ShiftRoster
 
 - [Why](#why) · [Features](#features) · [Requirements](#requirements) · [Installation](#installation)
 - Setting up: [The roster page](#the-roster-page) ([Finding staff](#finding-staff)) · [Staff](#staff) · [Shift codes](#shift-codes) · [Rosters per ward or shop](#rosters-per-ward-or-shop) · [Periods](#periods) ([Copying a period and templates](#copying-a-period-and-templates)) · [Holidays](#holidays)
-- Planning: [Typing in the roster](#typing-in-the-roster) · [Times in a cell](#times-in-a-cell) · [Two times in a day](#two-times-in-a-day) · [Two shifts in a day](#two-shifts-in-a-day) · [The day by hour](#the-day-by-hour) · [Notes](#notes) · [Places](#places) · [Staff needed](#staff-needed) ([from your app](#staff-needed-from-your-app)) · [Rules](#rules) ([keys that no code has](#keys-that-no-code-has), [who works together](#who-works-together)) · [Rotations](#rotations) · [Auto-fill](#auto-fill) · [Why this person?](#why-this-person) · [Fairness over the year](#fairness-over-the-year) · [Help from another ward](#help-from-another-roster) · [Labour cost and budget](#labour-cost-and-budget) · [Importing from Excel](#importing-from-excel) · [Publishing](#publishing) ([Seen by staff](#seen-by-staff)) · [Closing a roster](#closing-a-roster)
+- Planning: [Typing in the roster](#typing-in-the-roster) ([several people at once](#several-people-on-the-same-roster)) · [Times in a cell](#times-in-a-cell) · [Two times in a day](#two-times-in-a-day) · [Two shifts in a day](#two-shifts-in-a-day) · [The day by hour](#the-day-by-hour) · [Notes](#notes) · [Places](#places) · [Staff needed](#staff-needed) ([from your app](#staff-needed-from-your-app)) · [Rules](#rules) ([keys that no code has](#keys-that-no-code-has), [who works together](#who-works-together)) · [Rotations](#rotations) · [Auto-fill](#auto-fill) · [Why this person?](#why-this-person) · [Fairness over the year](#fairness-over-the-year) · [Help from another ward](#help-from-another-roster) · [Labour cost and budget](#labour-cost-and-budget) · [Importing from Excel](#importing-from-excel) · [Publishing](#publishing) ([Checking before you publish](#checking-before-you-publish), [Seen by staff](#seen-by-staff), [Published versions](#published-versions), [Late changes](#late-changes)) · [Closing a roster](#closing-a-roster)
 - Staff: [My shifts](#my-shifts) · [Requests](#requests) · [Leave balance](#leave-balance) · [Availability](#availability) · [Reminders](#reminders) · [Swaps and cover](#swaps-and-cover) · [Open shifts](#open-shifts) · [Approving swaps and requests](#approving-swaps-and-requests) · [Calendar feed](#calendar-feed) · [Notifications](#notifications)
 - [Clock-ins (actuals)](#clock-ins-actuals) · [Excel, CSV and printing](#excel-csv-and-printing) · [Payroll summary](#payroll-summary) · [Using rosters from your code](#using-rosters-from-your-code) ([rules and projections](#rules-and-projections-from-your-code)) · [Saving and working together](#saving-and-working-together) · [Permissions](#permissions) · [Tenancy](#tenancy) · [Testing](#testing) ([browser tests](#browser-tests-javascript)) · [Keyboard](#keyboard) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting)
 
@@ -74,7 +74,7 @@ class WardRoster extends ShiftRoster
 - Staff needed per shift for every day, weekdays, holidays or a single date (minimum and maximum), per time of day ("3 people from 11:00 to 14:00") and per place, or from your app (a closure turns bookings or orders into each day's numbers)
 - Times typed into a cell (`10-15`, `9:30-14`) for hourly shifts and split shifts (`10-14,17-21`), with breaks by your own rule; a timeline of the day with drag to move and resize shifts, and a chart of how many people work at each time
 - Places (sites, posts, counters) on a shift, read from your own model; auto-fill puts people at the places that need them
-- Rules: consecutive days, shift sequences, rest hours between shifts, hours per period, counts per shift, days off, people with a skill on a shift, overtime limits of a Japanese 36 agreement, and requests; each as an error or a warning, each for everyone or some staff, with values per person
+- Rules: consecutive days, shift sequences, rest hours between shifts, hours per period, counts per shift, days off, people with a skill on a shift (skills can [expire](#skills-that-expire)), overtime limits of a Japanese 36 agreement, and requests; each as an error or a warning, each for everyone or some staff, with values per person
 - Whole-team rules: the average night hours of the ward (Japan's 72-hour rule for nurses) and total hours
 - Who works together: keep newcomers (or two people who clash) off the same shift, and put a preceptor on every newcomer's shift
 - Rotations ("4 on, 2 off", "Day → Night → After night → Off") poured into the rows you pick, per person from your data, carried on into the next period, and put in first by auto-fill
@@ -90,11 +90,12 @@ class WardRoster extends ShiftRoster
 - Import a roster from Excel or CSV (names in a column, days in a row), checked before it goes in and undone with Ctrl/⌘ + Z
 - Requests from staff (day off, a shift, not a shift) with a deadline, an "I'm done" button, and reminders before the deadline
 - Availability: the days and hours each person can work every week ("Tuesdays and Thursdays only", "weekdays until 15:00"), registered by staff in My shifts or passed from your own data; marked in the roster before you type, kept by auto-fill and help from another roster
-- Publishing with versions; only the people whose shifts changed are notified
+- Publishing with versions; only the people whose shifts changed are notified; optionally [compare versions and restore one to the draft](#published-versions) and [ask for a reason for late changes](#late-changes)
+- Optional [check before publishing](#checking-before-you-publish): list the errors and short shifts still on the roster, then ask (“Publish anyway”) or refuse to publish until they are fixed; click a line to go to that day and person
 - Optional [staff acknowledgements](#seen-by-staff): staff confirm they have seen their shifts; managers see who has not
 - Swaps between two people and cover requests open to everyone free that day; a night moves together with its rest day
 - Open shifts: post what auto-fill could not fill; only staff who are free and break no rule see them and raise a hand; you pick one (or the first one gets it) and the roster and the published version are updated
-- My shifts for staff (month calendar, phone friendly), an iCalendar feed (days off and leave too, if you like), database and mail notifications
+- My shifts for staff (month calendar, phone friendly), an iCalendar feed (days off and leave too, if you like), database and mail notifications, and optionally [SMS, Slack or any notification channel](#text-messages-slack-and-other-channels) per kind of notification
 - Excel and CSV download, a printable A3 view
 - 10 languages, dark mode, Filament tenancy
 
@@ -217,10 +218,30 @@ class Nurse extends Model
 | `groupStaffBy('team')` | Header rows that group the staff. An attribute, a dotted relation (`'team.name'`) or a closure returning a string. Rows are grouped where the value changes, so order the query by it too. |
 | `staffLabel(fn (Nurse $nurse) => …)` | The name in the row. Defaults to `getShiftStaffName()` from `HasShifts`, which returns `name`. |
 | `staffDescription(fn (Nurse $nurse) => …)` | A small second line under the name (the role, "part time"…). |
-| `skills(fn (Nurse $nurse) => ['leader'])` | Skills used by `RequiredSkill`. Any strings. |
+| `skills(fn (Nurse $nurse) => ['leader'])` | Skills used by `RequiredSkill`, `Together` and `NotTogether`. Any strings. A skill can also end on a date: `['leader' => '2027-03-31']` ([skills that expire](#skills-that-expire)). |
+| `skillExpiry(warnDays: 30)` | A header button that lists the [skills that expire](#skills-that-expire) soon or have just expired. |
 | `staffTenantRelationship('hospitals')` | With [tenancy](#tenancy): the relationship from the staff model to the tenant. Found by itself when it is named like the tenant (`team()` or `teams()`). `false` if you limit the staff to the tenant in `staffQuery()` yourself. |
 
 When someone leaves the staff query (moves to another ward, leaves the company), their row disappears from the roster but their shifts stay in the database and come back if they return.
+
+### Skills that expire
+
+Licences and trainings run out: a charge nurse's leadership course, a forklift licence, a first-aid certificate. Return the last valid day with the skill, and the roster stops counting the person for that skill from the next day on:
+
+```php
+->skills(fn (Nurse $nurse) => [
+    'new',                                              // no end date
+    'leader' => $nurse->leader_until,                   // 'Y-m-d', a date object, or null for no end date
+    'first_aid' => $nurse->firstAidCertificate?->expires_on,
+])
+->skillExpiry(warnDays: 30)
+```
+
+- **What changes on the day after.** `RequiredSkill`, `Together` (`withSkill()`), `NotTogether` (`skill()`), auto-fill, [open shifts](#open-shifts) and "Why this person?" treat the person as not having the skill. A night that needs a leader turns red from that day if the expired leader is the only one. The same in the browser and on the server.
+- **The list.** With `skillExpiry()`, a **"3 skills expiring"** button appears next to Publish when someone on the roster has a skill that ends during the period, within `warnDays` days after it, or ended up to `warnDays` days before it. It lists the person, the skill, the last valid day, how many days are left (or since when it has expired), and says "Not counted from … in this period" when the day falls inside the roster being edited. No one to list, no button. Without `skillExpiry()`, end dates still count; only the button is missing.
+- The list form (`['leader', 'new']`) works as before. A value that is not a date (`'soon'`, `'31/03/2027'`) throws an `InvalidArgumentException` naming the staff key and the skill.
+- `getStaffSkills()` still returns every skill name, expired or not (for search and descriptions); `getStaffSkillExpiry()` returns the end dates.
+- The end date is read when the roster is loaded. Change it in your app and reload the page to see the new result.
 
 ## Shift codes
 
@@ -375,6 +396,35 @@ When you type a code that starts a sequence rule (`AfterShift::make('N')->then([
 Grab the border of the selected cell or rectangle (the pointer becomes **move**) and drop it on another day or person. A dashed outline previews the destination. One cell swaps with an occupied cell; a rectangle asks **Moving here would overwrite N cells.** before overwriting occupied cells. Press **Enter** or **OK** to confirm, or **Escape** during the drag to cancel.
 
 The code, both times, break, place and note move together. Pinned cells cannot be picked up or dropped on, and closed or read-only rosters cannot be dragged. With the row search active, dragging uses only visible rows. The whole move is one Undo step and saves through the usual bulk edit path. On touch screens, tap and swipe keep their existing behavior.
+
+### Several people on the same roster
+
+Changes are saved as you type, and a roster that someone else changed reloads by itself: every 20 seconds the page asks whether the roster changed, and takes the new cells when you are not in the middle of typing. With broadcasting, the other person's change appears within a second instead, before you type over it:
+
+```php
+FilamentWarpShiftPlugin::make()
+    ->broadcastChanges()   // or fn () => app()->isProduction()
+```
+
+What your app needs (Warp Shift adds no dependency):
+
+1. Laravel broadcasting with a WebSocket server, for example Reverb: `php artisan install:broadcasting --reverb`, then run `php artisan reverb:start` (in production as a daemon). Pusher, Ably and other Echo drivers work the same way.
+2. Laravel Echo on the panel's pages. Echo is set up in `resources/js/echo.js` by the command above; load it on the panel with a render hook:
+
+```php
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Blade;
+
+$panel->renderHook(PanelsRenderHook::HEAD_END, fn (): string => Blade::render("@vite('resources/js/app.js')"))
+```
+
+How it works and what to know:
+
+- When a save changes the roster (typing, auto-fill, importing, approving a swap, helping from another roster), Warp Shift broadcasts **only the roster's id and its new revision number** on the private channel `warp-shift.plan.{id}`, as the event `.warp-shift.revision`. No names, codes or notes go through your broadcasting service; the page fetches the new cells through Livewire, with the same permission checks as always.
+- Warp Shift registers the channel itself. A user may listen when they could open that roster: the panel's plugin has `broadcastChanges()`, the roster page is on that panel, `canAccess()` allows them, and the roster belongs to a [tenant](#tenancy) they can enter. Your `routes/channels.php` needs nothing for it.
+- If you are typing when the change arrives, your cells are saved first, then the roster reloads. If the WebSocket connection drops, or `window.Echo` is missing, the 20-second check keeps working, so nothing is lost; only the delay comes back.
+- If the broadcasting server is down, saving still succeeds: the error is reported (`report()`), not thrown.
+- The event is sent after the database transaction commits (`ShouldBroadcastNow`, no queue needed), so a rolled-back save broadcasts nothing.
 
 ## Times in a cell
 
@@ -680,7 +730,7 @@ AverageNightHours::make(72)
 
 Night hours are the part of a shift (its code's times, or the [typed times](#times-in-a-cell)) inside the night band. The break is taken out in proportion: a 16:30–9:00 night with a 2-hour break and a 16:00–8:00 band has 930 of its 990 minutes in the band, so 930 − 120 × 930 / 990 = 817 minutes count. If your hospital counts breaks differently, give the hours per shift with `codeHours()`. With the rule, each person gets a **Night** total. Only the cells of this roster count; a nurse who [helps another ward](#help-from-another-roster) counts there for that day.
 
-Rules are checked in the browser as you type and on the server for auto-fill and swap approvals, with the same results. Rules only mark problems; they never stop you from saving or publishing, because sometimes a roster has to break one.
+Rules are checked in the browser as you type and on the server for auto-fill and swap approvals, with the same results. Rules only mark problems; they never stop you from saving, and they stop publishing only when you ask for it with [`blockPublishWithErrors()`](#checking-before-you-publish).
 
 ### Overtime (Japan's 36 agreement)
 
@@ -895,6 +945,66 @@ Staff see the **published** version, never the draft you are typing in. **Publis
 
 Cells that differ from the published version get a small colored dot, so you can see what you have changed since.
 
+### Checking before you publish
+
+By default, **Publish** never looks at the rules: a roster can be published with red cells, because sometimes it has to be. To stop a red roster from going out by mistake, add one of these to `roster()`:
+
+```php
+public static function roster(Roster $roster): Roster
+{
+    return $roster
+        // ...
+        ->confirmPublishWithErrors()   // list the errors and ask: "Publish anyway" or "Go back"
+        // or
+        ->blockPublishWithErrors();    // no Publish button while one error is left
+}
+```
+
+When the roster still has errors, the Publish dialog lists them, one line each with the date, the person and the reason (for example `03/06 · Jack Evans · 6 days in a row (max 5)`). Click a line to close the dialog and select that cell, fix it, and press **Publish** again. When there are no errors left, the usual dialog opens.
+
+| Counts as | |
+| --- | --- |
+| **An error** (stops or asks) | A broken [rule](#rules) that is an error (red): per person, per day (`RequiredSkill`) and for the whole team. A shift with fewer people than [needed](#staff-needed) on a day (`E: 1 of 2 people`). |
+| **A warning** (listed under "N warnings", never stops) | Rules with `->warn()`, rules with `->warnOnPublish()`, broken requests, and more people than the maximum. Short shifts too, with `shortages: false`. |
+
+| Method | |
+| --- | --- |
+| `->confirmPublishWithErrors(bool\|Closure $condition = true, bool $shortages = true)` | Ask before publishing a roster with errors. **Publish anyway** (red) publishes as before. |
+| `->blockPublishWithErrors(bool\|Closure $condition = true, bool $shortages = true)` | Publishing is refused while an error is left. The check runs again when the roster is published, so an error someone else added after the dialog opened still stops it. Wins over `confirmPublishWithErrors()` when both are on. |
+| `$condition` | `true`, `false`, or `fn (string $scope) => bool` to turn it on for some [wards or shops](#rosters-per-ward-or-shop) only (`''` without scopes): `->blockPublishWithErrors(fn (string $ward) => $ward === 'icu')`. |
+| `shortages: false` | Short shifts are listed as warnings instead of errors, for a roster that is often published short and filled later with [open shifts](#open-shifts). |
+| `Rule::...->warnOnPublish()` | Keep a rule red on the roster (and kept by auto-fill), but list it as a warning here, so it never stops publishing: `MinDaysOff::make(9)->warnOnPublish()`. |
+
+Notes:
+
+- The check reads the saved roster, the same one that is published. Changes are saved a moment after you type; wait for **All changes saved** before you press Publish.
+- Each list shows 50 lines, then "…and N more". Fix a few and open the dialog again, or use the rule-break list above the roster (the red count next to "All changes saved").
+- Only the Publish button checks. [`RosterPlan::publish()`](#making-and-publishing-rosters) from your code publishes as before; to check from code, use [`RosterEvaluation`](#rules-and-projections-from-your-code) with `draft()`.
+- Without either method nothing changes: the dialog, the HTML sent to the browser and the queries are the same as before.
+
+### Late changes
+
+Changing a shift two days before it is harder on the person than changing one next month, and in many workplaces it needs a reason on record. With `lateChangeNotice()`, publishing a change to a day that is close asks why, keeps it, and tells the person it changed at short notice:
+
+```php
+public static function roster(Roster $roster): Roster
+{
+    return $roster->lateChangeNotice(days: 14, reasons: ['Sickness cover', 'Patient numbers', 'Staff request']);
+    // without reasons: a free text field
+}
+```
+
+| Argument | |
+| --- | --- |
+| `days` | A change is late when its day is from today up to `days - 1` days ahead (today counts, in the panel's time zone). Past days are not counted. |
+| `reasons` | The choices of the **Reason** field, plus **Other** with a **Details** field. Without it, a text field. A closure receives the scope (ward or shop). |
+| `condition` | `true`, `false` or `fn (string $scope) => bool`, to turn it on per ward. |
+
+- **When publishing.** Only when the draft changes a published day that is late, the Publish dialog lists those changes (date, person, before → after, how many days' notice; click one to go to the cell) and asks for a reason; publishing without one is refused. Changes further ahead publish as before, without the field. The first version of a roster is never late. With [checking before you publish](#checking-before-you-publish), both lists appear.
+- **The record.** Each late change is stored with the version it was published in, the reason and who published it (a new table, `warp_shift_late_changes`: run `php artisan migrate`). **More → Late changes** lists them, newest first, and `RosterEvaluation::for(...)->lateChanges()` returns them for your own reports (`date`, `staff`, `name`, `from` and `to` code keys, `notice_days`, `reason`, `changed_by`, `published_number`, `at`, `scope`).
+- **The notification.** People with a late change get "Your shift on 2026-12-07 changed at short notice" with the before → after of up to five days and the reason, instead of the usual "Your shifts changed". Its `kind` is `late_change`, so you can send just these as a text message: `->notificationChannels(fn ($staff, $notification) => $notification->kind === 'late_change' ? ['database', 'vonage'] : ['database'])` ([other channels](#text-messages-slack-and-other-channels)). With [Seen by staff](#seen-by-staff), My shifts adds "Changed at short notice" to the banner that asks them to confirm.
+- Publishing from code (`RosterPlan::publish()`) does not ask for a reason and records nothing.
+
 ### Seen by staff
 
 Let staff confirm they have checked their published shifts, so managers can see who still needs to look. Enable this on your panel's plugin:
@@ -911,6 +1021,23 @@ In **My shifts**, each period with published shifts shows a banner and **I've se
 On the published roster, managers can open **Seen by 12 of 15** to see **Not seen yet**, plus the people who confirmed and when they did so. The count includes people with shifts in the latest published version, including staff helping from another roster.
 
 Run `php artisan migrate` after upgrading to create `warp_shift_acknowledgements` before enabling this feature. The new bundled migration runs without publishing it; the original migration is unchanged.
+
+### Published versions
+
+Every Publish keeps a version, and staff only ever see the latest. With `publishHistory()` the roster can show them all, compare one with the version before it, and put the draft back to one of them, for example after a reshuffle that went wrong:
+
+```php
+public static function roster(Roster $roster): Roster
+{
+    return $roster->publishHistory();                                // or fn (string $ward) => $ward !== 'icu'
+}
+```
+
+**More → Published versions** (shown once the roster has been published) lists the versions, newest first, with when they were published, who published them and how many people changed since the version before.
+
+- **Compare with previous** lists what changed between that version and the one before it: the date, the person, and the cell before → after (the code, the place, the times and the note). Up to 100 lines.
+- **Restore to draft** makes the draft exactly that version, after a confirmation: the cells, notes, times and places are put back, and everything typed after it (published or not) leaves the draft, pins included. **Staff do not see it yet**: the published version does not change until you publish again, which then makes a new version and notifies the people whose shifts changed. People no longer on the roster and codes or places that no longer exist are skipped, and the notification says how many cells were. Grayed out for people who cannot edit the roster and on a [closed roster](#closing-a-roster).
+- Only the versions of the roster being looked at are read (its own period, ward and tenant). Nothing is stored beyond the versions publishing already keeps, so there is no migration, and the list works for rosters published before you turned it on.
 
 ## Closing a roster
 
@@ -1206,6 +1333,36 @@ Staff get a notification when a roster is published (the first time: everyone on
 
 Notifications are sent to the staff model (add Laravel's `Notifiable`) as Filament database notifications (enable `->databaseNotifications()` on the panel) and by mail when the model has an email address.
 
+### Text messages, Slack and other channels
+
+Shift workers often do not read email. Send the notifications through any [Laravel notification channel](https://laravel.com/docs/notifications) as well, such as SMS (Vonage), Slack, or a community channel for LINE, Telegram or web push:
+
+```php
+FilamentWarpShiftPlugin::make()
+    ->notificationChannels(['database', 'mail', 'vonage'])
+
+    // or choose per person and per kind of notification
+    ->notificationChannels(fn (Nurse $nurse, ShiftNotification $notification) => match ($notification->kind) {
+        'published', 'changed', 'open_shift' => ['database', 'vonage'],
+        default => ['database'],
+    })
+
+    // what to send on a channel without a built-in message
+    ->notificationMessage('line', fn (Nurse $nurse, ShiftNotification $notification) => LineMessage::create($notification->text()))
+```
+
+| | |
+| --- | --- |
+| `notificationChannels(array\|Closure $channels)` | The channels, as names (`'mail'`, `'vonage'`, `'slack'`) or channel classes. The closure receives the staff model (or manager) and the notification. Without it: the database, and mail when the person has an email address. |
+| `notificationMessage(string $channel, Closure $callback)` | The message for a channel: return what that channel's package expects. Also replaces the built-in message of `mail`, `vonage` and `slack`. |
+| `$notification->kind` | `published` (the first version), `changed` (a later version changed their shifts), `swap`, `swap_waiting` (to managers), `request_declined`, `open_shift`, `open_shift_claimed` (to managers), `reminder`, `late_change` (with [late changes](#late-changes)). |
+| `$notification->title`, `->body`, `->url` | The texts the database notification shows, and the link to My shifts or Requests & swaps. |
+| `$notification->text()` | Title, body and link on separate lines, for a text message or a chat. |
+
+Built in: `vonage` sends `text()` as an SMS (install `laravel/vonage-notification-channel`), `slack` sends `text()` (install `laravel/slack-notification-channel`). Any other channel gets your `notificationMessage()`, or `text()` as a string when there is none (most community channels need their own message object, so give one).
+
+A channel name other than `database` and `broadcast` is used only for people with an address for it: add `routeNotificationForVonage()` (the phone number), `routeNotificationForSlack()` or the method the channel's package names to your staff model. People without one get the other channels. A channel given as a class name is always used. The setting is read outside the panel too (the [reminder command](#reminders), queues, `RosterPlan::publish()`).
+
 ## Clock-ins (actuals)
 
 Plans and what really happened drift apart: someone is 12 minutes late, stays an hour longer, works on a day off or never shows up. With `actuals()` the roster puts the clock-ins next to the plan, colours the differences, and the [payroll summary](#payroll-summary) and the [evaluation from your code](#rules-and-projections-from-your-code) can count the hours actually worked.
@@ -1451,7 +1608,7 @@ The break of `times` comes from [`breaks()`](#times-in-a-cell) or the code, unle
 | `cells()` | The draft's cells. |
 | `plan()` | The `Plan` model (created when missing). |
 
-The cells are checked before anything is written: a person who is not on the roster (the roster's `staffQuery()` and tenant decide), a day outside the period, a code that does not exist or is turned off, a place that is not in `places()`, or times that cannot be read throws an `InvalidArgumentException` and nothing is saved. The rules are not enforced, as on the page.
+The cells are checked before anything is written: a person who is not on the roster (the roster's `staffQuery()` and tenant decide, plus the people [borrowed](#help-from-another-roster) for this period), a day outside the period, a code that does not exist or is turned off, a place that is not in `places()`, or times that cannot be read throws an `InvalidArgumentException` and nothing is saved. The rules are not enforced, as on the page.
 
 ### Shift codes and staff needed
 
@@ -1872,6 +2029,24 @@ expect(shift).toMatchObject({ code: 'E', start: '07:00', end: '15:45', level: nu
 
 On phones, swipe to scroll and tap to select. The names column is narrower and the totals are hidden.
 
+**Show these keys to your users (opt-in).** Call `->warpShortcutHelp()` on the panel (in your `PanelProvider`).
+Then `?` opens a list of the keys that work on the current page, in the user's language, grouped by the Warp
+components on that page. It does nothing while someone is typing in a field, and Esc closes it.
+With several Warp plugins installed there is still one list. Without the call, pages are unchanged.
+
+```php
+return $panel
+    // ...
+    ->warpShortcutHelp(); // or ->warpShortcutHelp(fn (): bool => auth()->user()->prefers_shortcuts)
+```
+
+Add your own keys to the list with two attributes on any element of the page (`Mod` is ⌘ on a Mac and Ctrl elsewhere,
+`/` separates alternatives):
+
+```blade
+<x-filament::button wire:click="save" data-warp-shortcut="Mod+S" data-warp-shortcut-label="{{ __('Save') }}">
+```
+
 ## Limitations
 
 - **Up to two shifts per person per day (`twoShiftsPerDay()`).** One cell per person and day; [two shifts](#two-shifts-in-a-day) must both be work codes. Without the option, one code per day. Three or more shifts are not supported.
@@ -1889,6 +2064,18 @@ On phones, swipe to scroll and tap to select. The names column is narrower and t
 - **Rosters are monthly or a fixed number of days;** weekly rosters are a `cycle(7, …)`.
 
 ## Troubleshooting
+
+### `php artisan warp:doctor`
+
+If something does not work after installing or updating, run:
+
+```bash
+php artisan warp:doctor
+```
+
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+
+When you contact support, please paste the output.
 
 **Nothing is drawn.** Run `php artisan filament:assets` after installing or updating, and check that the page shows no JavaScript errors.
 
@@ -1911,3 +2098,40 @@ Ask a question or report a bug at https://warpui.com/support?plugin=shift. Do no
 ## License
 
 Warp Shift is commercial software. See [LICENSE.md](LICENSE.md) for the license terms.
+
+## Other audit packages (owen-it, spatie)
+
+During a grouped write, Warp adds hidden Laravel Context under `warp_change`:
+`['id' => string (UUID), 'source' => string, 'meta' => array]`. Metadata contains
+only scalars, null, and lists of scalars or null. The context is available while
+the operation runs, including model events, and is removed in `finally` even if
+it throws. Nested operations keep the outer operation's ID and source.
+No audit dependency is required; without a listener, this does not change your
+records or the interface.
+
+For **owen-it/laravel-auditing**, add this method to your Auditable model:
+
+```php
+public function generateTags(): array
+{
+    $change = \Illuminate\Support\Facades\Context::getHidden('warp_change');
+
+    return $change ? ['warp:'.$change['source'], 'warp-change:'.$change['id']] : [];
+}
+```
+
+For **spatie/laravel-activitylog**, add this listener in `AppServiceProvider::boot()`:
+
+```php
+\Spatie\Activitylog\Models\Activity::saving(function ($activity) {
+    if ($change = \Illuminate\Support\Facades\Context::getHidden('warp_change')) {
+        $activity->batch_uuid ??= $change['id'];
+        $activity->properties = $activity->properties->put('warp', $change);
+    }
+});
+```
+
+Laravel also copies hidden Context to queued jobs dispatched inside the operation.
+When Warp Audit is installed, the same ID is used for its `operation_key`.
+
+Sources: `warp-shift.save`, `warp-shift.publish`, `warp-shift.auto-fill`.
