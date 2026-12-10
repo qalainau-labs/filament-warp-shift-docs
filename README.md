@@ -224,6 +224,29 @@ class Nurse extends Model
 
 When someone leaves the staff query (moves to another ward, leaves the company), their row disappears from the roster but their shifts stay in the database and come back if they return.
 
+### Skill names on screen
+
+Skill keys such as `leader` stay the same in your rules and stored data. Use `skillLabels()` to show names in your users' language in rule messages, "Why this person?" and the skill expiry list. The row search matches both keys and display names.
+
+```php
+->skills(fn (Nurse $nurse) => $nurse->skills)
+->skillLabels([
+    'leader' => 'Shift leader',
+    'new' => fn () => __('roster.skills.new'),
+])
+```
+
+The argument is an array of skill keys to display names, or a closure returning that array. Each value can also be a closure. Closures are resolved on every call in the current language:
+
+```php
+->skillLabels(fn () => [
+    'leader' => __('roster.skills.leader'),
+    'new' => __('roster.skills.new'),
+])
+```
+
+`getSkillLabels()` returns the resolved names; `getSkillLabel('leader')` returns one name. Missing or empty names fall back to the skill key. Without `skillLabels()`, names appear as their keys as before. This changes display only: evaluation, rule parameters and saved data keep the original keys.
+
 ### Skills that expire
 
 Licences and trainings run out: a charge nurse's leadership course, a forklift licence, a first-aid certificate. Return the last valid day with the skill, and the roster stops counting the person for that skill from the next day on:
@@ -1265,7 +1288,7 @@ On a published day with a shift, staff can:
 - **Swap with someone**: pick a colleague and one of their shifts. The colleague accepts or declines. They trade the whole day: if the days differ, both days are traded.
 - **Ask for cover**: everyone on the same roster who is free that day sees it and can take it. The first one wins.
 
-A night shift moves together with the rest days that follow it (`AfterShift`), so nobody is left with an "after night" without the night, and the person covering must be free on those days too.
+A night shift moves together with the rest days that follow it (`AfterShift`), so nobody is left with an "after night" without the night, and the person covering must be free on those days too. When the night is on the last day of the period, its rest days are in the next period's roster: they move there too if that roster exists (its draft, and a new published version if it is published). If next month's roster has not been made yet, nothing is there to move; when you make it, **Auto-fill** places the rest days after the previous period's last nights.
 
 Turn them off with `->swaps(false)`.
 

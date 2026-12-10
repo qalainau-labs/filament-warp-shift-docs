@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-10
+
+### Added
+
+- `Roster::skillLabels()` accepts display names or translation closures for skill keys in rule messages, explanations, expiry notices and row search, while evaluation and stored data keep the keys.
+
+### Fixed
+
+- Approving cover or a swap for a night on the last day of the period now also moves the following days (for example the rest day after the night) that fall in the next period's roster. Before, they stayed with the original person in next month's roster. If the next roster is published, it gets a new version with the change; if it is still a draft, the draft changes.
+- The “Post as an open shift” link no longer shows in the staff-needed menu for a day that has passed (posting it was refused anyway).
+- The “More” menu on the roster is wider, so longer items such as “Copy from the previous period” are no longer cut off.
+- German: the menu item for requests and swaps is shorter (“Wünsche & Tausch”) so it fits in the sidebar. French: the save status is shorter (“Tout est enregistré”).
+
 ## [1.12.0] - 2026-12-07
 
 ### Added
