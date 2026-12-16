@@ -1527,7 +1527,7 @@ Tools enforce authentication, panel access, page permissions and manager access.
 
 For writes, first pass `confirm: false` with `changes: [{staff, date, code, note?}]` (`code: null` clears a cell). Review the changes and violations with the user, then pass `confirm: true` with the returned `revision`. A stale revision requires another preview. Changes must belong to one period, determined by the first change's date, and each person and day may appear only once. Closed and read-only rosters cannot be saved. Staff see the change only after someone publishes on the roster page. These tools do not publish, lock or send notifications.
 
-Listing the tools reads only their descriptions and schemas, without a user or tenant; the roster is built when a tool runs, inside the panel and tenant. Responses contain structured data and a short Markdown summary; tool messages are in English.
+Listing the tools reads only their descriptions and schemas, without a user or tenant; the roster is built when a tool runs, inside the panel and tenant. Responses contain structured data, and a short Markdown summary followed by the same data as JSON for clients that pass only the text to the model; tool messages are in English.
 
 ## Using rosters from your code
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-17
+
+### Fixed
+
+- The MCP tools now also put their data (staff keys and names, shifts, cover candidates, preview changes) in the text result, not only in the structured result. AI clients that read only the text before saw just a count such as “18 staff shown”, so they could not find anyone by key and failed to preview changes. The staff fields now say that they take the staff key, not the name.
+
 ## [1.14.0] - 2026-12-17
 
 ### Added
