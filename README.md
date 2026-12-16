@@ -46,7 +46,7 @@ class WardRoster extends ShiftRoster
 - Setting up: [The roster page](#the-roster-page) ([Finding staff](#finding-staff)) · [Staff](#staff) · [Shift codes](#shift-codes) · [Rosters per ward or shop](#rosters-per-ward-or-shop) · [Periods](#periods) ([Copying a period and templates](#copying-a-period-and-templates)) · [Holidays](#holidays)
 - Planning: [Typing in the roster](#typing-in-the-roster) ([several people at once](#several-people-on-the-same-roster)) · [Times in a cell](#times-in-a-cell) · [Two times in a day](#two-times-in-a-day) · [Two shifts in a day](#two-shifts-in-a-day) · [The day by hour](#the-day-by-hour) · [Notes](#notes) · [Places](#places) · [Staff needed](#staff-needed) ([from your app](#staff-needed-from-your-app)) · [Rules](#rules) ([keys that no code has](#keys-that-no-code-has), [who works together](#who-works-together)) · [Rotations](#rotations) · [Auto-fill](#auto-fill) · [Why this person?](#why-this-person) · [Fairness over the year](#fairness-over-the-year) · [Help from another ward](#help-from-another-roster) · [Labour cost and budget](#labour-cost-and-budget) · [Importing from Excel](#importing-from-excel) · [Publishing](#publishing) ([Checking before you publish](#checking-before-you-publish), [Seen by staff](#seen-by-staff), [Published versions](#published-versions), [Late changes](#late-changes)) · [Closing a roster](#closing-a-roster)
 - Staff: [My shifts](#my-shifts) · [Requests](#requests) · [Leave balance](#leave-balance) · [Availability](#availability) · [Reminders](#reminders) · [Swaps and cover](#swaps-and-cover) · [Open shifts](#open-shifts) · [Approving swaps and requests](#approving-swaps-and-requests) · [Calendar feed](#calendar-feed) · [Notifications](#notifications)
-- [Clock-ins (actuals)](#clock-ins-actuals) · [Excel, CSV and printing](#excel-csv-and-printing) · [Payroll summary](#payroll-summary) · [Using rosters from your code](#using-rosters-from-your-code) ([rules and projections](#rules-and-projections-from-your-code)) · [Saving and working together](#saving-and-working-together) · [Permissions](#permissions) · [Tenancy](#tenancy) · [Testing](#testing) ([browser tests](#browser-tests-javascript)) · [Keyboard](#keyboard) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting)
+- [Clock-ins (actuals)](#clock-ins-actuals) · [Excel, CSV and printing](#excel-csv-and-printing) · [Payroll summary](#payroll-summary) · [AI agents (MCP)](#ai-agents-mcp) · [Using rosters from your code](#using-rosters-from-your-code) ([rules and projections](#rules-and-projections-from-your-code)) · [Saving and working together](#saving-and-working-together) · [Permissions](#permissions) · [Tenancy](#tenancy) · [Testing](#testing) ([browser tests](#browser-tests-javascript)) · [Keyboard](#keyboard) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting)
 
 ## Why
 
@@ -1495,6 +1495,39 @@ return PayrollSummary::for(WardRoster::class, now())->download('xlsx');   // or 
 With `actuals()` (and [clock-ins](#clock-ins-actuals) on the roster) it counts what was clocked instead of the plan: only days with a clock-out, at the clocked times (work on a day off too, a scheduled day without a clock-in not at all). The minutes your app counted (`worked`, `overtime`, `holiday`, `night`) are used for those days; allowances and the count per shift only include scheduled shifts that were worked.
 
 Each row is `['staff' => key, 'name', 'scope' => their own ward, 'days', 'hours', 'night_hours', 'weekend_days', 'holiday_days', 'overtime_hours', 'holiday_work_hours', 'codes' => ['N' => 4, …], 'allowances', 'cost']`. Hours are decimal hours rounded to 2 places; `overtime_hours` and `holiday_work_hours` are `null` without the rule, `cost` without wages.
+
+## AI agents (MCP)
+
+With optional `laravel/mcp:^1.4`, agents can read draft or published rosters, check rules, find cover and preview changes. Add the tools to your authenticated MCP server in `routes/ai.php`:
+
+```php
+use Qalainau\FilamentWarpShift\Mcp\ShiftTools;
+
+// Inside your Laravel\Mcp\Server subclass:
+protected array $tools = [];
+
+public function boot(): void
+{
+    $this->tools = [...ShiftTools::for(NurseRoster::class)->prefix('nurses')];
+}
+```
+
+`for()` requires a `ShiftRoster` subclass. The default prefix is its kebab-case class basename.
+
+| Tool | Arguments | Result |
+|---|---|---|
+| `nurses-get-roster` | tenant, scope, date, version, staff | Period, codes, staff cells and coverage shortages; at most 200 staff |
+| `nurses-check-roster` | tenant, scope, date, version | Named staff violations, daily and team violations, shortages and error/warning counts |
+| `nurses-find-cover` | tenant, scope, date (required), code (required), limit | Available candidates ranked by additional errors, warnings and period minutes; default 10, maximum 50 |
+| `nurses-set-shifts` | tenant, scope, changes, confirm, revision | Preview or save 1–50 draft cell changes |
+
+Dates use `Y-m-d`; omitted dates use the panel timezone's today. Version defaults to `draft` and also accepts `published`. Staff and code arguments use keys, not labels. Scope defaults to the first configured scope. Omit scope on rosters without scopes.
+
+Tools enforce authentication, panel access, page permissions and manager access. Tenant keys follow the panel route key. Omit tenant only when there is exactly one accessible tenant, or the panel has no tenancy. Inaccessible tenants and unknown tenants return the same error.
+
+For writes, first pass `confirm: false` with `changes: [{staff, date, code, note?}]` (`code: null` clears a cell). Review the changes and violations with the user, then pass `confirm: true` with the returned `revision`. A stale revision requires another preview. Changes must belong to one period, determined by the first change's date, and each person and day may appear only once. Closed and read-only rosters cannot be saved. Staff see the change only after someone publishes on the roster page. These tools do not publish, lock or send notifications.
+
+Listing the tools reads only their descriptions and schemas, without a user or tenant; the roster is built when a tool runs, inside the panel and tenant. Responses contain structured data and a short Markdown summary; tool messages are in English.
 
 ## Using rosters from your code
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-17
+
+### Added
+
+- Optional MCP tools for reading and checking rosters, finding cover, and previewing then saving draft shifts with permission, tenant and revision checks.
+
 ## [1.13.1] - 2026-12-13
 
 ### Fixed
