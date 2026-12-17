@@ -1516,7 +1516,7 @@ public function boot(): void
 
 | Tool | Arguments | Result |
 |---|---|---|
-| `nurses-get-roster` | tenant, scope, date, version, staff | Period, codes, staff cells and coverage shortages; at most 200 staff |
+| `nurses-get-roster` | tenant, scope, date, version, staff | Period, codes, staff (with their skills: key, label and expiry date if any) and cells, and coverage shortages; at most 200 staff |
 | `nurses-check-roster` | tenant, scope, date, version | Named staff violations, daily and team violations, shortages and error/warning counts |
 | `nurses-find-cover` | tenant, scope, date (required), code (required), limit | Available candidates ranked by additional errors, warnings and period minutes; default 10, maximum 50 |
 | `nurses-set-shifts` | tenant, scope, changes, confirm, revision | Preview or save 1–50 draft cell changes |

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-17
+
+### Added
+
+- The `get-roster` MCP tool now lists each person's skills (key, display name and expiry date if any), so an AI agent can pick someone who has the right skill, such as a shift leader, when it looks for cover.
+
+### Changed
+
+- When a shift starts before the previous one ends, the rest rule now says “Starts 2.3 h before the previous shift ends (min 11 h rest)” instead of “Only -2.3 h rest before this shift”, in the roster and in the MCP tools.
+
 ## [1.14.1] - 2026-12-17
 
 ### Fixed
