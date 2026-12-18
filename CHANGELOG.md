@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-19
+
+### Added
+
+- Closed days: mark a day as closed for one roster (a ward or a shop) under **More → Closed days**, with an optional reason. No one is needed that day: every staff-needed row is cleared, including numbers returned by your app's `requirements()`. Auto-fill leaves the day empty, and the column is shaded gray. Apps that already store closing days can return them per scope with `->closedDays(fn ($from, $to, $scope) => [...])`, and code can use `RosterPlan::closeDay()`, `reopenDay()` and `closedDays()`. Run `php artisan migrate` after updating (new table `warp_shift_closed_days`).
+
 ## [1.15.0] - 2026-12-17
 
 ### Added

@@ -44,7 +44,7 @@ class WardRoster extends ShiftRoster
 
 - [Why](#why) · [Features](#features) · [Requirements](#requirements) · [Installation](#installation)
 - Setting up: [The roster page](#the-roster-page) ([Finding staff](#finding-staff)) · [Staff](#staff) · [Shift codes](#shift-codes) · [Rosters per ward or shop](#rosters-per-ward-or-shop) · [Periods](#periods) ([Copying a period and templates](#copying-a-period-and-templates)) · [Holidays](#holidays)
-- Planning: [Typing in the roster](#typing-in-the-roster) ([several people at once](#several-people-on-the-same-roster)) · [Times in a cell](#times-in-a-cell) · [Two times in a day](#two-times-in-a-day) · [Two shifts in a day](#two-shifts-in-a-day) · [The day by hour](#the-day-by-hour) · [Notes](#notes) · [Places](#places) · [Staff needed](#staff-needed) ([from your app](#staff-needed-from-your-app)) · [Rules](#rules) ([keys that no code has](#keys-that-no-code-has), [who works together](#who-works-together)) · [Rotations](#rotations) · [Auto-fill](#auto-fill) · [Why this person?](#why-this-person) · [Fairness over the year](#fairness-over-the-year) · [Help from another ward](#help-from-another-roster) · [Labour cost and budget](#labour-cost-and-budget) · [Importing from Excel](#importing-from-excel) · [Publishing](#publishing) ([Checking before you publish](#checking-before-you-publish), [Seen by staff](#seen-by-staff), [Published versions](#published-versions), [Late changes](#late-changes)) · [Closing a roster](#closing-a-roster)
+- Planning: [Typing in the roster](#typing-in-the-roster) ([several people at once](#several-people-on-the-same-roster)) · [Times in a cell](#times-in-a-cell) · [Two times in a day](#two-times-in-a-day) · [Two shifts in a day](#two-shifts-in-a-day) · [The day by hour](#the-day-by-hour) · [Notes](#notes) · [Places](#places) · [Staff needed](#staff-needed) ([from your app](#staff-needed-from-your-app), [closed days](#closed-days)) · [Rules](#rules) ([keys that no code has](#keys-that-no-code-has), [who works together](#who-works-together)) · [Rotations](#rotations) · [Auto-fill](#auto-fill) · [Why this person?](#why-this-person) · [Fairness over the year](#fairness-over-the-year) · [Help from another ward](#help-from-another-roster) · [Labour cost and budget](#labour-cost-and-budget) · [Importing from Excel](#importing-from-excel) · [Publishing](#publishing) ([Checking before you publish](#checking-before-you-publish), [Seen by staff](#seen-by-staff), [Published versions](#published-versions), [Late changes](#late-changes)) · [Closing a roster](#closing-a-roster)
 - Staff: [My shifts](#my-shifts) · [Requests](#requests) · [Leave balance](#leave-balance) · [Availability](#availability) · [Reminders](#reminders) · [Swaps and cover](#swaps-and-cover) · [Open shifts](#open-shifts) · [Approving swaps and requests](#approving-swaps-and-requests) · [Calendar feed](#calendar-feed) · [Notifications](#notifications)
 - [Clock-ins (actuals)](#clock-ins-actuals) · [Excel, CSV and printing](#excel-csv-and-printing) · [Payroll summary](#payroll-summary) · [AI agents (MCP)](#ai-agents-mcp) · [Using rosters from your code](#using-rosters-from-your-code) ([rules and projections](#rules-and-projections-from-your-code)) · [Saving and working together](#saving-and-working-together) · [Permissions](#permissions) · [Tenancy](#tenancy) · [Testing](#testing) ([browser tests](#browser-tests-javascript)) · [Keyboard](#keyboard) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting)
 
@@ -71,7 +71,7 @@ class WardRoster extends ShiftRoster
 - Typing by code or label (works with IME, so `早` or `夜` work too), a code list with Enter or double-click, Delete, copy and paste (TSV, to and from Excel), fill handle with repeating patterns, undo and redo, pinned cells
 - Notes on a shift ("Training in room 3"), shown to the person in My shifts and their calendar
 - Saved by itself a moment after you type; per-cell conflict detection when two people edit the same roster
-- Staff needed per shift for every day, weekdays, holidays or a single date (minimum and maximum), per time of day ("3 people from 11:00 to 14:00") and per place, or from your app (a closure turns bookings or orders into each day's numbers)
+- Staff needed per shift for every day, weekdays, holidays or a single date (minimum and maximum), per time of day ("3 people from 11:00 to 14:00") and per place, or from your app (a closure turns bookings or orders into each day's numbers); closed days per ward or shop clear them
 - Times typed into a cell (`10-15`, `9:30-14`) for hourly shifts and split shifts (`10-14,17-21`), with breaks by your own rule; a timeline of the day with drag to move and resize shifts, and a chart of how many people work at each time
 - Places (sites, posts, counters) on a shift, read from your own model; auto-fill puts people at the places that need them
 - Rules: consecutive days, shift sequences, rest hours between shifts, hours per period, counts per shift, days off, people with a skill on a shift (skills can [expire](#skills-that-expire)), overtime limits of a Japanese 36 agreement, and requests; each as an error or a warning, each for everyone or some staff, with values per person
@@ -640,7 +640,38 @@ When the number comes from your own data (bookings, orders, beds, deliveries), r
 
 The closure is called for each day of the period with the [scope](#rosters-per-ward-or-shop) of the roster (`''` without scopes), so load the period once in your app if it is heavy. Keys are a shift code, `code#place` for a [place](#places), or `code@HH:MM-HH:MM` / `@HH:MM-HH:MM` for a [time of day](#staff-needed-by-time-of-day); values are the minimum or `[min, max]` (`['min' => .., 'max' => ..]` works too). Return `[]` or leave a key out to use what is set in **Staff needed** for that day.
 
-An app number is stronger than anything set on the roster for the same day and row (even a single-date number). Its cells get a small dot in the row under the roster, the tooltip says it comes from your app, and clicking it does not open the editor. Codes or places that are not on the roster, and times not written as `HH:MM`, are ignored. Auto-fill, the export, printing and [`RosterEvaluation`](#rules-and-projections-from-your-code) use these numbers like any other.
+An app number is stronger than anything set on the roster for the same day and row (even a single-date number), except a [closed day](#closed-days), where no one is needed. Its cells get a small dot in the row under the roster, the tooltip says it comes from your app, and clicking it does not open the editor. Codes or places that are not on the roster, and times not written as `HH:MM`, are ignored. Auto-fill, the export, printing and [`RosterEvaluation`](#rules-and-projections-from-your-code) use these numbers like any other.
+
+### Closed days
+
+When a ward or shop is closed on a particular day (Christmas Eve, a local holiday, a stocktake), open **More → Closed days** and add the date, with a reason if you like. Each [scope](#rosters-per-ward-or-shop) has its own list, so closing the Station café leaves the Harbor café as it is.
+
+On a closed day:
+
+- no one is needed: every staff-needed row is empty that day, whether the number was set in **Staff needed**, for that single date, for a time of day or a place, or [comes from your app](#staff-needed-from-your-app);
+- Auto-fill puts nothing in the day's cells and keeps what is already there;
+- the column is shaded gray, and its date shows "Closed" and the reason when you point at it;
+- the export, printing, [`RosterEvaluation`](#rules-and-projections-from-your-code) and the `get-roster` [MCP tool](#ai-agents-mcp) (`closed_days`) see it too.
+
+If your app already knows the closing days, return them instead of typing them. The closure gets the period and the scope (`''` without scopes); its dates are added to the ones saved on the roster:
+
+```php
+->closedDays(fn (CarbonImmutable $from, CarbonImmutable $to, string $scope) => StoreClosure::query()
+    ->where('store', $scope)
+    ->whereBetween('date', [$from, $to])
+    ->pluck('date')
+    ->all())
+```
+
+From code, use [`RosterPlan`](#making-and-publishing-rosters):
+
+```php
+RosterPlan::for(CafeRoster::class, '2026-12-01')->scope('station')->closeDay('2026-12-24', 'Christmas Eve');
+RosterPlan::for(CafeRoster::class, '2026-12-01')->scope('station')->reopenDay('2026-12-24');
+RosterPlan::for(CafeRoster::class, '2026-12-01')->scope('station')->closedDays(); // ['2026-12-24', ...]
+```
+
+Closed days are stored in the `warp_shift_closed_days` table: run `php artisan migrate` after updating.
 
 ## Rules
 
