@@ -5,7 +5,12 @@ All notable changes to `qalainau/filament-warp-shift` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.17.0] - 2026-12-25
+
+### Changed
+
+- A shift code that is still used by a published version, a request, a swap, an open shift or a “Staff needed” row can no longer be deleted; before, only codes in a current roster were protected. Deleting such a code made those days disappear from the published shifts and hour totals. The **Delete** button is grayed out and says why, and `$code->delete()` (also from a bulk action) throws a `ShiftException`. To stop using a code, turn off **Active**. If your own code really has to remove one, use `$code->deleteQuietly()`.
+- The **Key** of a shift code that a published version uses can no longer be changed. Changing it made those days disappear from the published shifts and hour totals. The field is grayed out and says why, and `$code->update(['key' => …])` throws a `ShiftException`. The label, name, times and **Active** can be changed as before, and so can a key that was never published. If your own code really has to change such a key, use `$code->updateQuietly()`.
 
 ## [1.16.0] - 2026-12-19
 

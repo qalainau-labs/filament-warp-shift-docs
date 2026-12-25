@@ -274,13 +274,13 @@ Shift codes are managed under **Shifts → Shift codes** (the resource is added 
 | --- | --- |
 | Code | What you type and see in a cell, 1–4 characters: `E`, `N`, `早`, `PL`. |
 | Name | Shown in the code list, the legend and tooltips: "Early", "Night". |
-| Key | Used in your PHP code: in rules (`AfterShift::make('N')`), requirements and exports. Unique per tenant. Keep it stable. |
+| Key | Used in your PHP code: in rules (`AfterShift::make('N')`), requirements and exports. Unique per tenant. Keep it stable: once a published version uses the key, it can no longer be changed. |
 | Counts as | **Work** counts as a working day and its hours; **Day off** and **Leave** count as days off; **Rest** (for "after night") counts as neither. |
 | Starts / Ends / Break | Working time. An end earlier than the start means the next day (night shifts). Hours are end − start − break. Codes without times count as 0 hours. |
 | Order | The order in the code list, the legend and the staff needed rows. You can also drag the rows. |
 | Active | Turned off codes can no longer be typed, but stay in old rosters. |
 
-A code that a roster uses cannot be deleted: its **Delete** button is grayed out, and pointing at it says why. Turn off **Active** instead.
+A code that a roster, a published version, a request, a swap, an open shift or a “Staff needed” row uses cannot be deleted: its **Delete** button is grayed out, and pointing at it says why. Turn off **Active** instead.
 
 The code and the key can differ. Rules, `codes([...])`, requirements, rotations and `RosterPlan` always take the **key**: a night shift typed as `N` whose key is `night` (for example a key that comes from your payroll system) is written like this:
 
@@ -303,7 +303,9 @@ A code can also carry your own data in its `meta` column (a JSON object, not sho
 ShiftCode::query()->create(['key' => 'site_a_day', 'label' => 'A日', 'name' => 'Site A, day', 'kind' => CodeKind::Work, 'starts_at' => '08:00', 'ends_at' => '17:00', 'break_minutes' => 60, 'meta' => ['site_id' => 12]]);
 ```
 
-A code that a roster uses cannot be deleted (that would break old rosters); turn it off instead.
+A code that is in use (in a roster, a published version, a request, a swap, an open shift or a “Staff needed” row) cannot be deleted, because that would break old rosters; turn it off instead. Deleting it from code (`$code->delete()`, a bulk action) throws a `ShiftException` that says so.
+
+The same goes for changing the `key` of a code that a published version uses, because published versions store the key: the field is grayed out, and `$code->update(['key' => …])` throws a `ShiftException`. The label, name and times can always be changed. `$code->updateQuietly()` skips this check.
 
 All rosters of a tenant share the codes. When rosters need different codes (a hospital and a café in the same app), give each roster the keys it uses; the others are not offered, not typed and not used by auto-fill:
 
