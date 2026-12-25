@@ -5,6 +5,18 @@ All notable changes to `qalainau/filament-warp-shift` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.0] - 2026-12-25
+
+### Changed
+
+- **Staff needed** and **Closed days** write only the rows you added, changed or removed. Rows a colleague added while you had the window open stay. If a colleague changed or removed the same row, nothing is saved, a message says so and your typing stays in the window.
+- The budget, the request window, the availability windows (yours and a colleague’s), your own request form and the staff-needed box for one day no longer put back what someone else changed after you opened them. A value you did not change is left as it is; if you both changed the same one, nothing is saved and a message says so.
+- A notification that cannot be sent (publishing, reminders, swaps, open shifts, declined requests) no longer stops the others or raises an error; it is reported to your error log. If a reminder reached nobody, `warp-shift:remind` does not record that day as sent.
+
+### Fixed
+
+- Counting the leave already taken (leave rules) failed with an SQL error when the database connection uses a table prefix.
+
 ## [1.17.0] - 2026-12-25
 
 ### Changed

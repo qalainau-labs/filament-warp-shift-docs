@@ -608,6 +608,8 @@ Each shift with a requirement gets a row under the roster showing `staffed/neede
 
 When several settings fit a day, the most specific wins: a single date, then holidays, then weekdays, then every day.
 
+**Two people with the same window open.** Saving writes only what you added, changed or removed, so rows a colleague added in the meantime stay. If they changed or removed a row you changed, nothing is saved: close the window, open it again and make your change. **Closed days**, the budget, the request window and the availability forms work the same way.
+
 ### Staff needed by time of day
 
 Turn on **For a time of day** in a row to say how many people are needed from one time to another: "3 people from 11:00 to 14:00 on weekdays". Leave the shift empty to count everyone who works then, whatever their shift, or pick a shift to count only it.
