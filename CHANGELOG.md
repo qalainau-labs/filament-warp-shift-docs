@@ -5,6 +5,21 @@ All notable changes to `qalainau/filament-warp-shift` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.19.0] - 2026-12-26
+
+Run `php artisan filament:assets` after this update.
+
+### Security
+
+- The calendar address of a person you soft-deleted, or who can no longer open the panel, stops working.
+- Text that a spreadsheet would run as a formula is now copied from the roster as text, with a `'` in front. Numbers, amounts and units are copied as before, and when you copy a single cell only text that starts with `=` or `@` is changed, and pasting back into Warp gives the original text.
+
+### Changed
+
+- When the people on the roster are the users who sign in, their calendar address now answers 404 while `canAccessPanel()` is false for every panel with Warp Shift.
+
 ## [1.18.0] - 2026-12-25
 
 ### Changed

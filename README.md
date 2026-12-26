@@ -1375,7 +1375,7 @@ FilamentWarpShiftPlugin::make()
 
 My shifts shows a private address that staff can subscribe to in Google Calendar, Apple Calendar or Outlook. It lists their published working shifts from two months back, with their [notes](#notes) as the description and the [place](#places) as the location (a [split shift](#two-times-in-a-day) is two events), with times in the panel's timezone (Filament's `FilamentTimezone`, which is `config('app.timezone')` unless you change it); a night ends on the next day at the clock time, also on the day clocks change. The address is signed; anyone with it can read that person's shifts, so treat it like a password.
 
-If someone else may have the address (a shared calendar, an old phone), the person clicks **Get a new address** under it. The old address stops working at once and calendars subscribed to it stop updating, so they subscribe again with the new one. The address of a person you delete stops working too.
+If someone else may have the address (a shared calendar, an old phone), the person clicks **Get a new address** under it. The old address stops working at once and calendars subscribed to it stop updating, so they subscribe again with the new one. The address of a person you delete (soft deletes too) stops working as well, and so does the address of a person who can no longer open the panel, when the people on the roster are the users who sign in (`canAccessPanel()` on the model). If they are another model, such as employees, delete them or let them get a new address.
 
 Days off and leave can be in the feed too, as all-day events marked as free time (so they do not block the day in a shared calendar):
 
