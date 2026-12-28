@@ -1103,7 +1103,7 @@ public static function roster(Roster $roster): Roster
 
 ## My shifts
 
-The plugin adds **My shifts** for staff: a month calendar of their published shifts with times, their requests and pending swaps. Tap a day to send a request, ask for a swap or ask for cover. It works on phones.
+The plugin adds **My shifts** for staff: a month calendar of their published shifts with times, their requests and pending swaps. Sundays and the roster's [holidays](#holidays) are in red. Tap a day to send a request, ask for a swap or ask for cover. It works on phones.
 
 Staff are matched to the signed-in user with `staffForUser()`:
 
