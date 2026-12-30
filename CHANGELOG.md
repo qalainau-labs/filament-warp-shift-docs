@@ -5,6 +5,18 @@ All notable changes to `qalainau/filament-warp-shift` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.2] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- **Undo import** for clock-ins now leaves days that changed after the import as they are, and tells you how many it left.
+- **Moving or swapping shifts** on a roster that someone else had changed in the meantime could save only one of the two cells, and a shift was lost. A drag, a swap, and a cut with its first paste are now saved together or not at all: when one of the cells has changed, all of them go back to what is on the roster, and the roster says so.
+- A shift typed while the change before it was being saved could overwrite one that someone else had just saved in the same cell. It is now refused, with a message.
+- **Undo** and **Redo** on the roster could put an old shift back over one that someone else had typed since. A change that wasn't saved because someone else was first is no longer in the undo list, and a cell that someone else changed later is left as it is, with a message.
+- A save sent to the roster by hand, with a value of the wrong type, is now refused instead of ending in a server error.
+
 ## [1.20.1] - 2026-12-28
 
 Run `php artisan filament:assets` after this update.
